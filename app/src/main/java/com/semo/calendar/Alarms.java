@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Inexact alarms. Events get up to two alerts (slot 0 and 1, plus travel time) and a snooze slot (2); tasks get one
+ * Exact alarms (inexact when the system refuses). Events get up to two alerts (slot 0 and 1, plus travel time) and a snooze slot (2); tasks get one
  * alert at the due time. Each alarm is always the next occurrence whose alert time is still ahead.
  */
 final class Alarms {
@@ -37,10 +37,19 @@ final class Alarms {
     private static void fire(Context c, String key, String id, String kind, int slot, long at, long when) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
+        PendingIntent pi = intent(c, key, id, kind, slot, at, PendingIntent.FLAG_UPDATE_CURRENT);
         try {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when,
-                    intent(c, key, id, kind, slot, at, PendingIntent.FLAG_UPDATE_CURRENT));
-        } catch (SecurityException ignored) {
+            // Exact when the system allows it (otherwise Doze can hold an alert back by many minutes).
+            if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+            } else {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+            }
+        } catch (SecurityException e) {
+            try {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+            } catch (SecurityException ignored) {
+            }
         }
     }
 

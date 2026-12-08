@@ -56,7 +56,7 @@ final class ClockLink {
         }
     }
 
-    /** Opens the clock's new-alarm sheet at the time of {@code whenMs}, labelled {@code label}. */
+    /** Opens the clock's new-alarm sheet on the day and at the time of {@code whenMs}, labelled {@code label}. */
     static boolean newAlarm(Context c, long whenMs, String label) {
         Semo.Sibling s = Semo.byRole(c, Semo.ROLE_CLOCK);
         if (s == null) return false;
@@ -66,6 +66,7 @@ final class ClockLink {
             Intent i = new Intent(ACTION_NEW_ALARM).setPackage(s.pkg)
                     .putExtra("hour", cal.get(Calendar.HOUR_OF_DAY))
                     .putExtra("minute", cal.get(Calendar.MINUTE))
+                    .putExtra("date", whenMs)
                     .putExtra("label", label == null ? "" : label)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);

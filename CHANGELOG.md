@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4
+- Splash: its background is the app's own background (it was grey #1C1C1E at night while the app is black, a visible jump when the splash left). The exit animation can no longer crash the launch or leave the splash on screen.
+- Opening another Semo app from Settings can no longer throw; it falls back to the app's own doorway and shows a message if it cannot open.
+- Design: GlassDrawable is now the same file as in Clock Studio (soft top sheen and a rim that is bright on top), so cards, the tab bar, toasts and header buttons look identical in both apps. It also honours fade animations (setAlpha was ignored before).
+- Fix: event and task alerts were inexact (`setAndAllowWhileIdle`) and could arrive many minutes late in Doze. They are exact now when the system allows it (USE_EXACT_ALARM on Android 13+, SCHEDULE_EXACT_ALARM up to 12L) and fall back to inexact when it does not.
+- Link: "Set alarm in Clock" is no longer limited to the next 24 hours. The Clock opens a one-time alarm on the event's day (needs Clock Studio with the same update).
+
 ## 3.3
 - Same design as Clock Studio: Liquid Glass. Cards, grouped rows and event rows are translucent glass with a hairline edge (corner 20), the floating tab bar is the same blurred glass capsule with the same selection lens (no hand-drawn shadow), header buttons sit on round glass discs, large titles are 32sp bold.
 - Dialogs: alerts and action sheets use the Clock's 28 / 24 corner glass card over the blurred app; bottom sheets have 28 corners.

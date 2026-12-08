@@ -153,9 +153,9 @@ final class DetailSheet {
                 }
             });
         }
-        // within the next 24 hours only: a one-time clock alarm rings at the next occurrence of that time
+        // the clock alarm is set for that exact day (the clock's one-time alarms carry a date)
         long untilStart = o.start - System.currentTimeMillis();
-        if (!e.allDay && untilStart > 0 && untilStart < 24L * 3600 * 1000 && ClockLink.available(a)) {
+        if (!e.allDay && untilStart > 0 && untilStart < 365L * 24 * 3600 * 1000 && ClockLink.available(a)) {
             action(a, acts, R.string.alarm_in_clock, R.color.accent, () -> {
                 d.dismiss();
                 ClockLink.newAlarm(a, o.start, title);

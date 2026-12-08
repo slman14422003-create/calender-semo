@@ -94,19 +94,36 @@ public final class MainActivity extends BaseActivity {
 
     /** The splash icon grows and fades while the app settles in underneath it, like opening an app on iOS. */
     private void leaveSplash(final SplashScreenViewProvider p) {
-        final View sv = p.getView();
-        View icon = p.getIconView();
-        if (icon != null) {
-            icon.animate().scaleX(1.3f).scaleY(1.3f).alpha(0f).setDuration(320).setInterpolator(Motion.IN).start();
+        try {
+            final View sv = p.getView();
+            View icon = p.getIconView();
+            if (icon != null) {
+                icon.animate().scaleX(1.3f).scaleY(1.3f).alpha(0f).setDuration(320).setInterpolator(Motion.IN).start();
+            }
+            if (appRoot != null) {
+                appRoot.setScaleX(1.06f);
+                appRoot.setScaleY(1.06f);
+                appRoot.setAlpha(0.4f);
+                appRoot.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(480).setInterpolator(Motion.OUT).start();
+            }
+            if (sv == null) {
+                p.remove();
+                return;
+            }
+            sv.animate().alpha(0f).setDuration(300).setStartDelay(60).setInterpolator(Motion.DECEL)
+                    .withEndAction(p::remove).start();
+        } catch (Throwable t) {
+            // a failed animation must never keep the splash on screen or crash the launch
+            if (appRoot != null) {
+                appRoot.setAlpha(1f);
+                appRoot.setScaleX(1f);
+                appRoot.setScaleY(1f);
+            }
+            try {
+                p.remove();
+            } catch (Throwable ignored) {
+            }
         }
-        if (appRoot != null) {
-            appRoot.setScaleX(1.06f);
-            appRoot.setScaleY(1.06f);
-            appRoot.setAlpha(0.4f);
-            appRoot.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(480).setInterpolator(Motion.OUT).start();
-        }
-        sv.animate().alpha(0f).setDuration(300).setStartDelay(60).setInterpolator(Motion.DECEL)
-                .withEndAction(p::remove).start();
     }
 
     @Override

@@ -72,12 +72,19 @@ final class Semo {
     static boolean open(Context c, String pkg) {
         try {
             Intent i = c.getPackageManager().getLaunchIntentForPackage(pkg);
-            if (i == null) return false;
+            if (i == null) i = new Intent(ACTION_ECO).addCategory(Intent.CATEGORY_DEFAULT).setPackage(pkg);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);
             return true;
-        } catch (Exception e) {
-            return false;
+        } catch (Throwable e) {
+            try {
+                Intent i = new Intent(ACTION_ECO).addCategory(Intent.CATEGORY_DEFAULT).setPackage(pkg)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
         }
     }
 

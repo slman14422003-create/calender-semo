@@ -204,7 +204,9 @@ final class SettingsScreen implements Screen {
             for (int i = 0; i < sib.size(); i++) {
                 final Semo.Sibling x = sib.get(i);
                 if (i > 0) s.addView(Ui.hairline(a, 58));
-                s.addView(row(x.label, x.version, true, v -> Semo.open(a, x.pkg),
+                s.addView(row(x.label, x.version, true, v -> {
+                    if (!Semo.open(a, x.pkg)) Glass.toast(a, a.getString(R.string.none_installed));
+                },
                         x.icon == null ? null : Ui.appIcon(a, x.icon)));
             }
         }
