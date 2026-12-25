@@ -94,11 +94,11 @@ final class Prefs {
 
     /** Liquid Glass (live blur and translucent surfaces), shared look with Clock Studio. */
     static boolean glass(Context c) {
-        return sp(c).getBoolean("glass", true);
+        return sp(c).getBoolean("glass_v2", false);
     }
 
     static void setGlass(Context c, boolean v) {
-        sp(c).edit().putBoolean("glass", v).apply();
+        sp(c).edit().putBoolean("glass_v2", v).apply();
     }
 
     /** Blur strength: 0 soft, 1 medium, 2 strong. */

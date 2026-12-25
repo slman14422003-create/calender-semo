@@ -78,6 +78,7 @@ public final class MainActivity extends BaseActivity {
         content = new BlurTarget(this);
         root.setClipChildren(false);
         navSource = new GlassSource(this);
+        navSource.setSampling(Glass.enabled(this));
         navSource.setBackgroundColor(Ui.color(this, R.color.bg_group));
         if (Glass.enabled(this)) navSource.addView(new AuroraView(this), new FrameLayout.LayoutParams(-1, -1));
         navSource.addView(content, new FrameLayout.LayoutParams(-1, -1));

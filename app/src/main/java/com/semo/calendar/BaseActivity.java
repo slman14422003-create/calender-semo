@@ -57,6 +57,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         }
         blurTarget.addView(v, new FrameLayout.LayoutParams(-1, -1));
         glassSource = new GlassSource(this);
+        glassSource.setSampling(Glass.enabled(this));
         glassSource.setBackgroundColor(ground);
         glassSource.addView(blurTarget, new FrameLayout.LayoutParams(-1, -1));
         shell.addView(glassSource, new FrameLayout.LayoutParams(-1, -1));
