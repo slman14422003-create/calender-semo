@@ -73,7 +73,6 @@ public final class MainActivity extends BaseActivity {
         FrameLayout root = new FrameLayout(this);
         appRoot = root;
         root.setBackgroundColor(Ui.color(this, R.color.bg));
-        applyInsets(root);
         setContentView(root);
 
         content = new BlurTarget(this);
@@ -83,7 +82,20 @@ public final class MainActivity extends BaseActivity {
         if (Glass.enabled(this)) navSource.addView(new AuroraView(this), new FrameLayout.LayoutParams(-1, -1));
         navSource.addView(content, new FrameLayout.LayoutParams(-1, -1));
         root.addView(navSource, new FrameLayout.LayoutParams(-1, -1));
-        root.addView(buildNav());
+        final View nav = buildNav();
+        root.addView(nav);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, w) -> {
+            androidx.core.graphics.Insets in = w.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout()
+                    | androidx.core.view.WindowInsetsCompat.Type.ime());
+            content.setPadding(in.left, in.top, in.right, in.bottom);
+            FrameLayout.LayoutParams lp = navParams();
+            lp.leftMargin += in.left;
+            lp.rightMargin += in.right;
+            lp.bottomMargin += in.bottom;
+            nav.setLayoutParams(lp);
+            return androidx.core.view.WindowInsetsCompat.CONSUMED;
+        });
 
         select(0);
         if (Build.VERSION.SDK_INT >= 33

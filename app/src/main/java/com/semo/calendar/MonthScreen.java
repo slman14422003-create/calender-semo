@@ -69,7 +69,7 @@ final class MonthScreen implements DayAware {
         root.addView(grid, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout sheet = Ui.vertical(a);
-        sheet.setBackground(Ui.topRounded(Ui.color(a, R.color.bg_group), Ui.dp(a, 24)));
+        sheet.setBackground(Ui.topRounded(Glass.ground(a, Ui.color(a, R.color.bg_group)), Ui.dp(a, 24)));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, 0, 1f);
         sp.topMargin = Ui.dp(a, 8);
         dayLabel = Ui.text(a, "", 13, R.color.text_secondary, true);
