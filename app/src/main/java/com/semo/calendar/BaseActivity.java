@@ -86,7 +86,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle b) {
         GlassEngine.init(this);
-        GlassEngine.setQuality(Prefs.glassLevel(this) >= 1 ? GlassEngine.QUALITY_FULL : GlassEngine.QUALITY_LIGHT);
+        GlassEngine.setQuality(Prefs.glassLevel(this) >= 2 ? GlassEngine.QUALITY_FULL : GlassEngine.QUALITY_LIGHT);
         super.onCreate(b);
         longPress = new LongPress(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
