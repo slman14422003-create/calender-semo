@@ -15,7 +15,7 @@ final class Pages {
     /** Builds the page frame into {@code act} and returns the scrolling body to fill. */
     static LinearLayout frame(BaseActivity act, CharSequence title) {
         LinearLayout root = Ui.vertical(act);
-        root.setBackgroundColor(Ui.color(act, R.color.bg_group));
+        root.setBackgroundColor(Glass.ground(act, Ui.color(act, R.color.bg_group)));
         act.applyInsetsPublic(root);
         act.setContentView(root);
 

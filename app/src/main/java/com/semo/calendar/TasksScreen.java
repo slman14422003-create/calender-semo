@@ -25,7 +25,7 @@ final class TasksScreen implements Screen {
     TasksScreen(MainActivity act) {
         a = act;
         root = Ui.vertical(a);
-        root.setBackgroundColor(Ui.color(a, R.color.bg_group));
+        root.setBackgroundColor(Glass.ground(a, Ui.color(a, R.color.bg_group)));
         ImageButton plus = Ui.glassButton(a, R.drawable.ic_add, R.color.accent, 40);
         plus.setContentDescription(a.getString(R.string.new_task));
         plus.setOnClickListener(v -> TaskSheet.show(a, null, 0));

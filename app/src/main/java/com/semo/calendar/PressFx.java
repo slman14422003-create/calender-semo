@@ -111,7 +111,7 @@ final class PressFx {
         if (v.getTag(R.id.fx_alpha) == null) v.setTag(R.id.fx_alpha, v.getAlpha());
         float base = (Float) v.getTag(R.id.fx_alpha);
         if (scale) {
-            float s = Math.max(v.getWidth(), v.getHeight()) > Ui.dp(v.getContext(), 120) ? 0.97f : 0.88f;
+            float s = Math.max(v.getWidth(), v.getHeight()) > Ui.dp(v.getContext(), 120) ? 0.975f : 0.93f;
             v.animate().scaleX(s).scaleY(s).alpha(base * 0.7f).setDuration(110).setInterpolator(Motion.DECEL)
                     .setUpdateListener(null).start();
         } else {

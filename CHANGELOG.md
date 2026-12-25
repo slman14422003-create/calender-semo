@@ -61,3 +61,9 @@
 
 ## 1.0
 - First version: month grid, agenda, search, settings, event editor with repeat / alert / colour, reminders, light and dark mode, Arabic and English, Semo ecosystem hooks.
+
+## مهمة: نقل الزجاج السائل من Clock Studio
+- محرك الزجاج (glass/) + خلفية Aurora + الكبسولة السائلة + نفس منحنى النابض.
+- أُضيف LICENSE (GPL-3.0) كما في Clock Studio.
+- أُلغيت قائمة الضغطة المطولة على تبويبات الشريط السفلي لتحل محلها الكبسولة.
+- لم يُبنَ المشروع هنا.

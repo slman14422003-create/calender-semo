@@ -15,12 +15,16 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
+import com.semo.calendar.glass.GlassEngine;
+import com.semo.calendar.glass.GlassSource;
+
 import eightbitlab.com.blurview.BlurTarget;
 
 /** Edge-to-edge screens: system bars are transparent, content is padded by the insets, bar icons stay readable. */
 public abstract class BaseActivity extends AppCompatActivity {
     private FrameLayout shell;
     private BlurTarget blurTarget;
+    private GlassSource glassSource;
     private LongPress longPress;
 
     /** Window-wide container: the blurred-on-long-press content plus the layer where the context menu lives. */
@@ -33,12 +37,29 @@ public abstract class BaseActivity extends AppCompatActivity {
         return blurTarget;
     }
 
+    final GlassSource glassSource() {
+        return glassSource;
+    }
+
     private void wrap(View v) {
         shell = new FrameLayout(this);
         blurTarget = new BlurTarget(this);
         if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+        int ground = Ui.color(this, R.color.bg_group);
+        if (v.getBackground() instanceof android.graphics.drawable.ColorDrawable) {
+            int own = ((android.graphics.drawable.ColorDrawable) v.getBackground()).getColor();
+            if (own != 0) ground = own;
+        }
+        blurTarget.setBackgroundColor(ground);
+        if (Glass.enabled(this)) {
+            v.setBackground(null);
+            blurTarget.addView(new AuroraView(this), new FrameLayout.LayoutParams(-1, -1));
+        }
         blurTarget.addView(v, new FrameLayout.LayoutParams(-1, -1));
-        shell.addView(blurTarget, new FrameLayout.LayoutParams(-1, -1));
+        glassSource = new GlassSource(this);
+        glassSource.setBackgroundColor(ground);
+        glassSource.addView(blurTarget, new FrameLayout.LayoutParams(-1, -1));
+        shell.addView(glassSource, new FrameLayout.LayoutParams(-1, -1));
         super.setContentView(shell);
     }
 
@@ -64,6 +85,8 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle b) {
+        GlassEngine.init(this);
+        GlassEngine.setQuality(Prefs.glassLevel(this) >= 1 ? GlassEngine.QUALITY_FULL : GlassEngine.QUALITY_LIGHT);
         super.onCreate(b);
         longPress = new LongPress(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);

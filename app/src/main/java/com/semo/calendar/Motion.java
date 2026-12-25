@@ -19,25 +19,26 @@ final class Motion {
     static final TimeInterpolator ALERT = new PathInterpolator(0.2f, 0.9f, 0.3f, 1f);
     static final TimeInterpolator DECEL = new DecelerateInterpolator(1.6f);
     /** Damped spring with a small overshoot, for buttons, icons and selection thumbs. */
-    static final TimeInterpolator SPRING = new Spring(6.5f, 1f);
+    static final TimeInterpolator SPRING = new Spring(0.74, 13.0);
     /** Softer spring with a very small overshoot. */
-    static final TimeInterpolator SPRING_SOFT = new Spring(8f, 1f);
+    static final TimeInterpolator SPRING_SOFT = new Spring(0.86, 12.5);
 
     private static String pendingToggle;
 
     static final class Spring implements TimeInterpolator {
-        private final float damping;
-        private final float cycles;
+        private final double zeta, omega, wd;
 
-        Spring(float damping, float cycles) {
-            this.damping = damping;
-            this.cycles = cycles;
+        Spring(double zeta, double omega) {
+            this.zeta = zeta;
+            this.omega = omega;
+            wd = omega * Math.sqrt(1 - zeta * zeta);
         }
 
         @Override
         public float getInterpolation(float t) {
             if (t >= 1f) return 1f;
-            return (float) (1.0 - Math.exp(-damping * t) * Math.cos(2.0 * Math.PI * cycles * t));
+            double e = Math.exp(-zeta * omega * t);
+            return (float) (1.0 - e * (Math.cos(wd * t) + (zeta * omega / wd) * Math.sin(wd * t)));
         }
     }
 

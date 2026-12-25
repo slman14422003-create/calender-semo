@@ -16,8 +16,6 @@ import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewConfiguration;
-import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -32,11 +30,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 
 import eightbitlab.com.blurview.BlurTarget;
-import eightbitlab.com.blurview.BlurView;
+import com.semo.calendar.glass.GlassSource;
+import com.semo.calendar.glass.GlassView;
+import com.semo.calendar.glass.LiquidBubble;
 
 /**
  * Five tabs (Calendar, Agenda, Tasks, Search, Settings) in an iPhone-style floating capsule bar. The Calendar tab
@@ -50,6 +49,7 @@ public final class MainActivity extends BaseActivity {
     private final TextView[] names = new TextView[COUNT];
     private final TabIconDrawable[] tabIcons = new TabIconDrawable[COUNT];
     private BlurTarget content;
+    private GlassSource navSource;
     private FrameLayout appRoot;
     private View pillView;
     private int cur = -1;
@@ -78,7 +78,11 @@ public final class MainActivity extends BaseActivity {
 
         content = new BlurTarget(this);
         root.setClipChildren(false);
-        root.addView(content, new FrameLayout.LayoutParams(-1, -1));
+        navSource = new GlassSource(this);
+        navSource.setBackgroundColor(Ui.color(this, R.color.bg_group));
+        if (Glass.enabled(this)) navSource.addView(new AuroraView(this), new FrameLayout.LayoutParams(-1, -1));
+        navSource.addView(content, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(navSource, new FrameLayout.LayoutParams(-1, -1));
         root.addView(buildNav());
 
         select(0);
@@ -140,14 +144,14 @@ public final class MainActivity extends BaseActivity {
     }
 
     private View buildNav() {
-        BlurView bar = new NavBar(this);
+        NavBar bar = new NavBar(this);
+        bar.setCorner(Ui.dpf(this, 100));
+        bar.setEdgeNight(Glass.night(this));
+        bar.setTint(Glass.panelFill(this));
         if (Glass.enabled(this)) {
-            bar.setupWith(content).setFrameClearDrawable(new ColorDrawable(Ui.color(this, R.color.bg)))
-                    .setBlurRadius(Glass.blurRadius(this));
+            bar.setBlurDp(Glass.blurDp(this));
+            bar.setSource(navSource);
         }
-        bar.setBackground(new GlassDrawable(this, Ui.dpf(this, 100), Glass.panelFill(this), 1f));
-        bar.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-        bar.setClipToOutline(true);
         bar.setElevation(0f);
         bar.setPadding(Ui.dp(this, 5), Ui.dp(this, 5), Ui.dp(this, 5), Ui.dp(this, 5));
 
@@ -183,7 +187,6 @@ public final class MainActivity extends BaseActivity {
             tp.setMargins(Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2), 0);
             it.addView(t, tp);
             Ui.press(it);
-            LongPress.set(it, 26, (x, y) -> tabMenu(idx));
             it.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                 if (idx != cur) {
@@ -201,6 +204,7 @@ public final class MainActivity extends BaseActivity {
             names[i] = t;
         }
         bar.addView(row, new FrameLayout.LayoutParams(-1, -2));
+        bar.bubble = bubble(bar, row);
         row.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
             if (r - l != or - ol) placePill(false);
         });
@@ -214,34 +218,6 @@ public final class MainActivity extends BaseActivity {
         return blp;
     }
 
-    private List<LongPress.Item> tabMenu(final int idx) {
-        List<LongPress.Item> l = new ArrayList<>();
-        if (idx != cur) l.add(LongPress.item(getString(R.string.open), () -> {
-            select(idx);
-            Motion.bounce(icons[idx]);
-        }));
-        switch (idx) {
-            case 0:
-                l.add(LongPress.item(getString(R.string.today), () -> {
-                    if (idx != cur) select(idx);
-                    ((CalendarTab) screens[0]).goToday();
-                }));
-                l.add(LongPress.item(getString(R.string.new_event), () -> openEditor(null, ((CalendarTab) screens[0]).selectedMillis())));
-                l.add(LongPress.item(getString(R.string.new_task), () -> TaskSheet.show(this, null, 0)));
-                break;
-            case 1:
-                l.add(LongPress.item(getString(R.string.new_event), () -> openEditor(null, 0)));
-                l.add(LongPress.item(getString(R.string.smart_add), () -> QuickAddSheet.show(this)));
-                break;
-            case 2:
-                l.add(LongPress.item(getString(R.string.new_task), () -> TaskSheet.show(this, null, 0)));
-                break;
-            default:
-                break;
-        }
-        return l;
-    }
-
     private void paintTabs(int on) {
         for (int k = 0; k < COUNT; k++) {
             int col = Ui.color(this, k == on ? R.color.accent : R.color.text_secondary);
@@ -250,94 +226,44 @@ public final class MainActivity extends BaseActivity {
         }
     }
 
-    private final class NavBar extends BlurView {
-        private final float slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
-        private float downX, downY;
-        private boolean dragging;
-        private int hover;
+    private final class NavBar extends GlassView {
+        private LiquidBubble bubble;
 
         NavBar(android.content.Context c) {
             super(c);
         }
 
         @Override
-        public boolean onInterceptTouchEvent(MotionEvent e) {
-            switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    downX = e.getX();
-                    downY = e.getY();
-                    dragging = false;
-                    break;
-                case MotionEvent.ACTION_MOVE:
-                    float dx = Math.abs(e.getX() - downX);
-                    if (!dragging && dx > slop && dx > Math.abs(e.getY() - downY) && pillView != null) {
-                        dragging = true;
-                        hover = cur;
-                        pillView.animate().cancel();
-                        pillView.animate().scaleX(1.12f).scaleY(1.1f).setDuration(180)
-                                .setInterpolator(Motion.SPRING).start();
-                        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-                        getParent().requestDisallowInterceptTouchEvent(true);
-                        return true;
-                    }
-                    break;
-                default:
-                    break;
-            }
-            return false;
+        public boolean dispatchTouchEvent(MotionEvent e) {
+            if (bubble == null) return super.dispatchTouchEvent(e);
+            return bubble.dispatch(e, ev -> NavBar.super.dispatchTouchEvent(ev));
         }
+    }
 
-        @Override
-        public boolean onTouchEvent(MotionEvent e) {
-            if (!dragging) return super.onTouchEvent(e);
-            switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_MOVE:
-                    dragTo(e.getX());
-                    return true;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    dragging = false;
-                    pillView.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(Motion.SPRING).start();
-                    int target = e.getActionMasked() == MotionEvent.ACTION_UP ? hover : cur;
-                    if (target != cur) {
-                        select(target);
-                        Motion.bounce(icons[target]);
-                    } else {
-                        paintTabs(cur);
-                        placePill(true);
+    private LiquidBubble bubble(NavBar bar, View row) {
+        return new LiquidBubble(bar, row, items, Glass.night(this) ? 0xD9242426 : 0xE6FFFFFF, Glass.night(this),
+                new LiquidBubble.Host() {
+                    @Override
+                    public void begin() {
+                        pillView.setAlpha(0f);
                     }
-                    return true;
-                default:
-                    return true;
-            }
-        }
 
-        private void dragTo(float x) {
-            float min = Float.MAX_VALUE, max = -Float.MAX_VALUE;
-            for (View it : items) {
-                min = Math.min(min, it.getLeft());
-                max = Math.max(max, it.getLeft());
-            }
-            float w = pillView.getWidth();
-            float want = Math.max(min, Math.min(max, x - getPaddingLeft() - w / 2f));
-            float now = pillView.getTranslationX();
-            pillView.setTranslationX(now + (want - now) * 0.6f);
-            float center = pillView.getTranslationX() + w / 2f;
-            int best = hover;
-            float gap = Float.MAX_VALUE;
-            for (int k = 0; k < COUNT; k++) {
-                float d = Math.abs(items[k].getLeft() + items[k].getWidth() / 2f - center);
-                if (d < gap) {
-                    gap = d;
-                    best = k;
-                }
-            }
-            if (best != hover) {
-                hover = best;
-                paintTabs(hover);
-                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-            }
-        }
+                    @Override
+                    public void hover(int i) {
+                        paintTabs(i);
+                    }
+
+                    @Override
+                    public void commit(int i) {
+                        if (i >= 0 && i != cur) select(i);
+                        else paintTabs(cur);
+                    }
+
+                    @Override
+                    public void end() {
+                        pillView.animate().alpha(1f).setDuration(160).start();
+                    }
+                });
     }
 
     /** Moves the selection capsule under the chosen tab; it glides with a spring when {@code animate} is true. */

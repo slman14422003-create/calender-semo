@@ -210,7 +210,7 @@ public final class EditorActivity extends BaseActivity {
 
     private void build() {
         LinearLayout root = Ui.vertical(this);
-        root.setBackgroundColor(Ui.color(this, R.color.bg_group));
+        root.setBackgroundColor(Glass.ground(this, Ui.color(this, R.color.bg_group)));
         applyInsets(root);
         setContentView(root);
 

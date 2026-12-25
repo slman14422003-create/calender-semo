@@ -11,14 +11,13 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import eightbitlab.com.blurview.BlurView;
+import com.semo.calendar.glass.GlassView;
 
 /**
  * Liquid Glass, the same material as Clock Studio: translucent cards with a hairline edge, a blurred floating tab
@@ -37,10 +36,18 @@ final class Glass {
                 == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    /** Blur radius by the strength chosen in Settings (the library multiplies it by its scale factor). */
     static float blurRadius(Context c) {
         int l = Prefs.glassLevel(c);
         return l <= 0 ? 7f : l == 1 ? 11f : 15f;
+    }
+
+    static float blurDp(Context c) {
+        int l = Prefs.glassLevel(c);
+        return l <= 0 ? 3f : l == 1 ? 4f : 6f;
+    }
+
+    static int ground(Context c, int color) {
+        return enabled(c) ? 0 : color;
     }
 
     static Activity activity(Context c) {
@@ -54,7 +61,7 @@ final class Glass {
     /** Fill of floating glass (tab bar, toast): light when there is a real blur behind it, denser when not. */
     static int panelFill(Context c) {
         boolean night = night(c);
-        if (enabled(c)) return night ? 0xB81C1C1E : 0xB8F9F9F9;
+        if (enabled(c)) return night ? 0x66121212 : 0x80FFFFFF;
         return night ? 0xF01C1C1E : 0xF2FFFFFF;
     }
 
@@ -99,15 +106,13 @@ final class Glass {
         if (lastToast != null && lastToast.getParent() instanceof ViewGroup) {
             ((ViewGroup) lastToast.getParent()).removeView(lastToast);
         }
-        final BlurView pill = new BlurView(a);
-        pill.setBackground(new GlassDrawable(a, Ui.dpf(a, 100), panelFill(a), 1f));
-        pill.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-        pill.setClipToOutline(true);
+        final GlassView pill = new GlassView(a);
+        pill.setCorner(Ui.dpf(a, 100));
+        pill.setEdgeNight(night(a));
+        pill.setTint(panelFill(a));
         if (enabled(a)) {
-            try {
-                pill.setupWith(((BaseActivity) a).blurTarget()).setBlurRadius(blurRadius(a));
-            } catch (Throwable ignored) {
-            }
+            pill.setBlurDp(blurDp(a));
+            pill.setSource(((BaseActivity) a).glassSource());
         }
         TextView t = Ui.text(a, text, 15, R.color.text_primary, true);
         t.setGravity(Gravity.CENTER);

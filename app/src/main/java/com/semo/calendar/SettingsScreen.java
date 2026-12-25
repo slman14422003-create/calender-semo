@@ -25,7 +25,7 @@ final class SettingsScreen implements Screen {
     SettingsScreen(MainActivity act) {
         a = act;
         root = Ui.vertical(a);
-        root.setBackgroundColor(Ui.color(a, R.color.bg_group));
+        root.setBackgroundColor(Glass.ground(a, Ui.color(a, R.color.bg_group)));
         final LargeNav nav = new LargeNav(a, a.getString(R.string.tab_settings), null);
         root.addView(nav.view(), new LinearLayout.LayoutParams(-1, nav.height()));
         ScrollView sv = new ScrollView(a);

@@ -1,0 +1,5 @@
+The classes in this folder are ported from MeeTube.
+MeeTube is Copyright (C) 2026-present yashoncode, licensed under the GNU General Public License, version 3 (GPL-3.0.txt).
+
+The refraction and highlight shaders in GlassShaders.java come from Kyant backdrop v2.0.0 (github.com/Kyant0/backdrop),
+Copyright 2025 Kyant, Apache License, Version 2.0 (Apache-2.0.txt).
